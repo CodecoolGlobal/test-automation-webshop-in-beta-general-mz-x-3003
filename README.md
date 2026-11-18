@@ -4,7 +4,7 @@ Browser tests for https://www.saucedemo.com using Java 17, Maven, Selenium and J
 
 ## Current scope
 
-All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow compiles the test code. Grid and browser test execution in CI will be added in a later step.
+All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts a Selenium Standalone Chrome service, checks its readiness and compiles the test code. Connecting the tests to Grid and executing browser tests in CI will be added in a later step.
 
 ## Prerequisites
 
@@ -124,16 +124,27 @@ Expected application defects are not inverted into passing assertions. A full ru
 
 November 18, 2026: **55 executions: 39 passed, 15 failed, 1 blocked (reported as an error)**. Failures correspond to the targeted problem_user/error_user defects; the error is a failed valid-information precondition for error_user order completion. All standard_user variations passed. See the detailed execution report before interpreting a red Maven result.
 
-## GitHub Actions: compilation check
+## GitHub Actions: Grid readiness and compilation
 
-The `Webshop CI` workflow is defined in `.github/workflows/webshop-ci.yml`. It is manually triggered and runs on a GitHub-hosted ubuntu-latest runner:
+The `Webshop CI` workflow in `.github/workflows/webshop-ci.yml` is manually triggered and runs on a GitHub-hosted ubuntu-latest runner.
+
+The job starts `selenium/standalone-chrome:4.52.0-20261101` as a service container with 2 GB of shared memory. GitHub waits for the container health check before running the steps. The Grid is reachable from the runner at `http://localhost:4444`; it runs entirely on GitHub, not on the local computer. GitHub removes the service when the job finishes.
+
+The steps:
 
 1. Check out the repository.
 2. Set up Temurin Java 17 with actions/setup-java@v5 and cache Maven dependencies.
-3. Run `mvn --batch-mode --no-transfer-progress test-compile`.
+3. Request `/status`, print its JSON response, require `.value.ready` to be true and confirm that a Chrome slot is registered.
+4. Run `mvn --batch-mode --no-transfer-progress test-compile`.
 
-This stage checks dependency resolution and Java compilation only. It does not execute tests, open a browser or start Selenium Grid. It does not need SAUCE_PASSWORD. A green compilation run does not mean that the webshop tests passed.
+A failed health check or readiness check fails the job. The job currently verifies Grid availability and Java compilation only. It does not create a WebDriver browser session, execute the webshop tests or require SAUCE_PASSWORD. A green result at this stage does not mean that the browser tests passed.
 
-For the first manual run, the workflow file must be merged into the repository's default branch (`main`). After publishing and merging the CI pull request, open **Actions → Webshop CI → Run workflow**, select the desired branch and start the workflow. Expand the `compile-tests` job to read the result and logs.
+After publishing and merging the CI pull request, open **Actions → Webshop CI → Run workflow**, select `main` and start the workflow. Expand `compile-tests` and **Check Selenium Grid readiness** to inspect the status response. The workflow uses workflow_dispatch and does not automatically run on pushes or pull requests.
 
-The workflow does not run automatically on pushes or pull requests. Browser execution, secrets and downloadable test evidence will be added in separate steps. The initial compilation workflow succeeded in [Webshop CI #1](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44312280189). That run reported setup-java v4 deprecation warnings and an ubuntu-latest migration notice. The workflow now uses setup-java v5 (Node 24) and retains ubuntu-latest; Java remains 17. The Ubuntu migration notice is informational. The updated configuration still needs a GitHub verification run.
+### Verification history
+
+- [Webshop CI #1](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44312280189): initial compilation succeeded; setup-java v4 deprecation warnings were reported.
+- [Webshop CI #2](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44314873216): compilation succeeded after migration to setup-java v5; only an informational notice remained. The runner remains ubuntu-latest and Java remains 17.
+- The newly added Grid service and readiness checks have not yet been verified on GitHub. Docker was not started locally for this change.
+
+Browser test execution with RemoteWebDriver, the password secret and downloadable reports/screenshots will be added separately.
