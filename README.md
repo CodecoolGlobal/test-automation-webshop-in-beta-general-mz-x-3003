@@ -4,7 +4,7 @@ Browser tests for https://www.saucedemo.com using Java 17, Maven, Selenium and J
 
 ## Current scope
 
-All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs the eight LoginTest variations through RemoteWebDriver. Full-suite execution and downloadable evidence will be added separately.
+All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs the eight LoginTest variations through RemoteWebDriver. Reports and available failure screenshots are uploaded as downloadable artifacts. Full-suite execution will be added separately.
 
 ## Prerequisites
 
@@ -98,7 +98,7 @@ Only failures inside annotated test methods trigger capture. Unmarked tests, suc
 
 Images are saved before browser cleanup under `target/screenshots/`. Filenames include the class, test display name (including the data variation when provided) and a unique ID. The absolute path is printed in the run output. The original failure is rethrown unchanged; image-saving errors are logged without replacing it. No image is available if the browser session is unavailable.
 
-The existing `target/` ignore rule keeps images out of Git. Screenshots show the current browser viewport, including visible form values. Uploading these files from GitHub Actions will be configured with the pipeline later. No video recording is configured.
+The existing `target/` ignore rule keeps images out of Git. Screenshots show the current browser viewport, including visible form values. GitHub Actions uploads available reports and failure screenshots even when tests fail; see the artifact instructions below. No video recording is configured.
 
 ## Run selected tests
 
@@ -135,6 +135,7 @@ The steps:
 3. Check Grid readiness and the registered Chrome slot at `http://localhost:4444/status`.
 4. Compile the test code.
 5. Verify that SAUCE_PASSWORD is supplied, then run only LoginTest through RemoteWebDriver.
+6. Upload test reports and any failure screenshots, including after a failed test run.
 
 The eight variations cover successful login, invalid/incomplete credentials and the locked account. The full 55-execution suite is not selected by this workflow yet. Errors retain a nonzero exit code; a missing secret is reported before browser tests start. No secret value is printed.
 
@@ -166,6 +167,19 @@ For local Chrome, omit `selenium.remote.url`. The CI container's browser and the
 - [Webshop CI #1](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44312280189): initial compilation succeeded with setup-java v4 warnings.
 - [Webshop CI #2](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44314873216): compilation succeeded after migration to setup-java v5.
 - [Webshop CI #3](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44316308397): Selenium container startup, Grid readiness and compilation succeeded. It did not run browser tests.
-- Remote LoginTest execution is the new stage and still requires verification on GitHub after the repository secret is configured.
+- The supplied GitHub Actions screenshot confirms that the login-tests job, including the remote login test step, succeeded in 1 minute 22 seconds. The exact run URL has not been recorded here.
 
-The workflow logs show results. Reports and opt-in screenshots are generated in the job's target directory, but downloadable artifact publication is not configured yet; it will be added separately.
+The workflow logs show results. Reports and opt-in screenshots are generated in the job's target directory and uploaded using actions/upload-artifact@v7. Artifact publication is the new stage and still requires verification on GitHub.
+
+### Download reports and screenshots
+
+Open the completed workflow run under **Actions**, then select **Summary** and scroll to **Artifacts**.
+
+- `test-reports-1`: Surefire XML and text reports from `target/surefire-reports/`.
+- `failure-screenshots-1`: PNG images from `target/screenshots/`, present only when at least one image was created.
+
+The suffix is the run attempt number, so reruns use names such as `test-reports-2`. Artifacts are retained for 14 days, subject to repository/organization retention limits. Download an artifact to inspect its files locally.
+
+The report upload uses `always()` so a failed Maven test step does not prevent evidence upload. Screenshot upload also uses `always()` and checks that PNG files exist. A successful test run normally has no screenshot artifact; its upload step is skipped without an error. If compilation or missing configuration prevents reports from being generated, the report upload warns that no files were found.
+
+Artifact upload does not change the test outcome: failed tests keep the job red. The workflow uploads only the report directory and PNG files, not the full workspace. No deliberately failing test has been added just to generate an image. Failure screenshot upload can be verified when a genuine annotated UI test fails, such as during the later full-suite run.
