@@ -126,14 +126,14 @@ November 18, 2026: **55 executions: 39 passed, 15 failed, 1 blocked (reported as
 
 ## GitHub Actions: compilation check
 
-The `Webshop CI` workflow is defined in `.github/workflows/webshop-ci.yml`. It is manually triggered and runs on a GitHub-hosted Ubuntu runner:
+The `Webshop CI` workflow is defined in `.github/workflows/webshop-ci.yml`. It is manually triggered and runs on a GitHub-hosted Ubuntu 24.04 runner:
 
 1. Check out the repository.
-2. Set up Temurin Java 17 and cache Maven dependencies.
+2. Set up Temurin Java 17 with actions/setup-java@v5 and cache Maven dependencies.
 3. Run `mvn --batch-mode --no-transfer-progress test-compile`.
 
 This stage checks dependency resolution and Java compilation only. It does not execute tests, open a browser or start Selenium Grid. It does not need SAUCE_PASSWORD. A green compilation run does not mean that the webshop tests passed.
 
 For the first manual run, the workflow file must be merged into the repository's default branch (`main`). After publishing and merging the CI pull request, open **Actions → Webshop CI → Run workflow**, select the desired branch and start the workflow. Expand the `compile-tests` job to read the result and logs.
 
-The workflow does not run automatically on pushes or pull requests. Browser execution, secrets and downloadable test evidence will be added in separate steps. No GitHub execution has been verified yet.
+The workflow does not run automatically on pushes or pull requests. Browser execution, secrets and downloadable test evidence will be added in separate steps. The initial compilation workflow succeeded in [Webshop CI #1](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44312280189). That run reported setup-java v4 deprecation warnings and an ubuntu-latest migration notice. The workflow now uses setup-java v5 (Node 24) and an explicit ubuntu-24.04 runner; Java remains 17. The updated configuration still needs a GitHub verification run.
