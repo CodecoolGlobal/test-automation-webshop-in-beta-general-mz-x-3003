@@ -63,3 +63,21 @@ jobs:
             -Dheadless=true \
             -Dselenium.remote.url=http://localhost:4444 \
             test
+
+      - name: Upload test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-${{ github.run_attempt }}
+          path: target/surefire-reports/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload failure screenshots
+        if: ${{ always() && hashFiles('target/screenshots/*.png') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-screenshots-${{ github.run_attempt }}
+          path: target/screenshots/*.png
+          retention-days: 14
+          if-no-files-found: ignore
