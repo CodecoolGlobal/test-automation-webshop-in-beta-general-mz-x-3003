@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  compile-tests:
+  login-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -47,3 +47,19 @@ jobs:
 
       - name: Compile test code
         run: mvn --batch-mode --no-transfer-progress test-compile
+
+      - name: Run login tests on Selenium Grid
+        shell: bash
+        env:
+          SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SAUCE_PASSWORD:-}" ]]; then
+            echo "::error::Create the SAUCE_PASSWORD repository secret before running browser tests."
+            exit 1
+          fi
+          mvn --batch-mode --no-transfer-progress \
+            -Dtest=LoginTest \
+            -Dheadless=true \
+            -Dselenium.remote.url=http://localhost:4444 \
+            test

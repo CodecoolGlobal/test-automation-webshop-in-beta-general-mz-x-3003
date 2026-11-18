@@ -8,7 +8,10 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.remote.RemoteWebDriver;
 
+import java.net.URI;
+import java.net.MalformedURLException;
 import java.time.Duration;
 import java.util.Map;
 
@@ -30,7 +33,7 @@ public abstract class BaseTest {
     final ScreenshotExtension screenshots = new ScreenshotExtension(() -> driver);
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws MalformedURLException {
         password = System.getenv("SAUCE_PASSWORD");
         if (password == null || password.isBlank()) {
             throw new IllegalStateException("Set the SAUCE_PASSWORD environment variable before running tests.");
@@ -45,7 +48,12 @@ public abstract class BaseTest {
             options.addArguments("--headless=new");
         }
         options.addArguments("--window-size=1440,1000");
-        driver = new ChromeDriver(options);
+        String remoteUrl = System.getProperty("selenium.remote.url");
+        if (remoteUrl == null || remoteUrl.isBlank()) {
+            driver = new ChromeDriver(options);
+        } else {
+            driver = new RemoteWebDriver(URI.create(remoteUrl).toURL(), options);
+        }
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
         loginPage = new LoginPage(driver);
         productsPage = new ProductsPage(driver);
