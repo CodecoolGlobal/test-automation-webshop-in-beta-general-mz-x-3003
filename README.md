@@ -4,7 +4,7 @@ Browser tests for https://www.saucedemo.com using Java 17, Maven, Selenium and J
 
 ## Current scope
 
-All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs all 55 test variations through RemoteWebDriver. Reports and available failure screenshots are uploaded as downloadable artifacts. Full-suite execution on GitHub still requires verification.
+All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs all 55 test variations through RemoteWebDriver. Reports and available failure screenshots are uploaded as downloadable artifacts. Full-suite execution on GitHub is verified: 39 passed, 15 failed and 1 blocked execution reported as an error; all 55 outcomes match the local run. See [the final assessment](docs/final-assessment.md).
 
 ## Prerequisites
 
@@ -169,7 +169,7 @@ For local Chrome, omit `selenium.remote.url`. The CI container's browser and the
 - [Webshop CI #3](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44316308397): Selenium container startup, Grid readiness and compilation succeeded. It did not run browser tests.
 - The supplied GitHub Actions screenshot confirms that the login-tests job, including the remote login test step, succeeded in 1 minute 22 seconds. The exact run URL has not been recorded here.
 
-The workflow logs show results. Reports and opt-in screenshots are generated in the job's target directory and uploaded using actions/upload-artifact@v7. The supplied screenshot of [run 44321443287](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44321443287) confirms that the login job and report upload step succeeded; screenshot upload was skipped. Artifact contents have not yet been inspected. Full-suite execution and screenshot publication after real failures still require verification on GitHub.
+The workflow logs show results. Reports and opt-in screenshots are generated in the job's target directory and uploaded using actions/upload-artifact@v7. The supplied screenshot of [run 44321443287](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44321443287) confirms that the login job and report upload step succeeded; screenshot upload was skipped. Artifact contents have not yet been inspected. [Full-suite run 44322874013](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44322874013) completed with 39 passed, 15 failed and 1 error. All 55 individual outcomes match the local reports. Both report and failure screenshot artifacts were published; cloud screenshot contents have not yet been reviewed.
 
 ### Download reports and screenshots
 
@@ -182,4 +182,4 @@ The suffix is the run attempt number, so reruns use names such as `test-reports-
 
 The report upload uses `always()` so a failed Maven test step does not prevent evidence upload. Screenshot upload also uses `always()` and checks that PNG files exist. A successful test run normally has no screenshot artifact; its upload step is skipped without an error. If compilation or missing configuration prevents reports from being generated, the report upload warns that no files were found.
 
-Artifact upload does not change the test outcome: failed tests keep the job red. The workflow uploads only the report directory and PNG files, not the full workspace. No deliberately failing test has been added just to generate an image. Failure screenshot upload can be verified when a genuine annotated UI test fails, during the full-suite run.
+Artifact upload does not change the test outcome: failed tests keep the job red. The workflow uploads only the report directory and PNG files, not the full workspace. No deliberately failing test has been added just to generate an image. Failure screenshot upload was verified during full-suite run 44322874013.
