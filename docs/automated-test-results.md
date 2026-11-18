@@ -57,7 +57,7 @@ All standard_user variations passed in the final run. This statement applies onl
 - Failure screenshots: `target/screenshots/`.
 - 16 screenshot files were created by the final run and verified to exist.
 
-These generated files are ignored by Git. Screenshots include the test ID and data variation in their filenames. The directory may also contain images from earlier diagnostic runs; use the paths printed in the final run log to identify this run's evidence. Pipeline artifact publication is not configured yet.
+These generated files are ignored by Git. Screenshots include the test ID and data variation in their filenames. The directory may also contain images from earlier diagnostic runs; use the paths printed in the final run log to identify this run's evidence. The GitHub Actions run also published reports and failure screenshots; see the Grid verification below.
 
 ## Test environment correction
 
@@ -67,10 +67,26 @@ The earlier diagnostic outcomes are excluded from the final totals above. No Jav
 
 ## Limits and next steps
 
-- This is a local execution report, not the final release assessment.
-- Selenium Grid and GitHub Actions are not configured yet.
+- This document records local results and their verification on Grid. See [final-assessment.md](final-assessment.md) for the final assessment.
+- Selenium Grid and GitHub Actions were verified for the full suite on November 18, 2026.
 - Image checks validate the expected asset identity and loading, not pixel-level visual correctness.
 - Tax arithmetic is checked; the required tax rate is not independently specified.
 - The public application can change without a repository commit available to the tester.
 - Dynamic catalog, detailed visual/performance testing, payment integration, PDF verification and the unresolved empty-order business rule remain outside this suite.
 - Test specifications and implementation mapping are in [test-cases.md](test-cases.md).
+
+## GitHub Actions and Selenium Grid verification
+
+- **Date:** November 18, 2026.
+- **Run:** [44322874013](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44322874013).
+- **Environment:** GitHub-hosted Ubuntu runner (`ubuntu-latest`), Java 17, Selenium Standalone Chrome container `4.52.0-20261101`, RemoteWebDriver in headless mode.
+- **Scope:** the same 16 test cases and 55 independent variations.
+- **Duration:** job 4 minutes 45 seconds; browser-test step 3 minutes 11 seconds, as shown in the supplied screenshots.
+- **Result:** 39 passed, 15 failed assertions, 1 error, 0 skipped.
+- **Evidence:** downloaded Surefire XML/text reports in `target/ci-reports/`; published artifacts `test-reports-1` and `failure-screenshots-1`.
+
+All 55 executions were compared against the local XML reports by test class, parameterized invocation and outcome. No outcome differed. The failure messages also match the behaviours described in the failure analysis above. All selected standard_user variations passed on Grid.
+
+The error is still CHECKOUT-03 B: valid customer information could not be entered for error_user. The test stopped at its precondition; it did not assess Finish. The 15 assertion failures correspond to DEF-01 through DEF-07. DEF-08 remains supported by exploratory observations only.
+
+The job correctly remained failed with exit code 1. Both artifact uploads succeeded after the failed test step. Screenshot publication is confirmed by the Actions artifact listing; the downloaded report contents were inspected, but the cloud screenshot contents have not yet been reviewed. Artifacts expire according to the configured 14-day retention and repository limits. The tracked report preserves the findings after artifact expiry.
