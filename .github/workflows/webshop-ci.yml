@@ -7,9 +7,9 @@ permissions:
   contents: read
 
 jobs:
-  login-tests:
+  webshop-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     services:
       selenium:
@@ -48,7 +48,7 @@ jobs:
       - name: Compile test code
         run: mvn --batch-mode --no-transfer-progress test-compile
 
-      - name: Run login tests on Selenium Grid
+      - name: Run all tests on Selenium Grid
         shell: bash
         env:
           SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
@@ -59,7 +59,6 @@ jobs:
             exit 1
           fi
           mvn --batch-mode --no-transfer-progress \
-            -Dtest=LoginTest \
             -Dheadless=true \
             -Dselenium.remote.url=http://localhost:4444 \
             test

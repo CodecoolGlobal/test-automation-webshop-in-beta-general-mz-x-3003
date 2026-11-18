@@ -4,7 +4,7 @@ Browser tests for https://www.saucedemo.com using Java 17, Maven, Selenium and J
 
 ## Current scope
 
-All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs the eight LoginTest variations through RemoteWebDriver. Reports and available failure screenshots are uploaded as downloadable artifacts. Full-suite execution will be added separately.
+All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs all 55 test variations through RemoteWebDriver. Reports and available failure screenshots are uploaded as downloadable artifacts. Full-suite execution on GitHub still requires verification.
 
 ## Prerequisites
 
@@ -124,9 +124,9 @@ Expected application defects are not inverted into passing assertions. A full ru
 
 November 18, 2026: **55 executions: 39 passed, 15 failed, 1 blocked (reported as an error)**. Failures correspond to the targeted problem_user/error_user defects; the error is a failed valid-information precondition for error_user order completion. All standard_user variations passed. See the detailed execution report before interpreting a red Maven result.
 
-## GitHub Actions: login tests on Grid
+## GitHub Actions: full test suite on Grid
 
-The manually triggered `Webshop CI` workflow uses a GitHub-hosted ubuntu-latest runner. Its `login-tests` job starts `selenium/standalone-chrome:4.52.0-20261101` with 2 GB of shared memory. The service runs entirely on GitHub and is removed at the end of the job.
+The manually triggered `Webshop CI` workflow uses a GitHub-hosted ubuntu-latest runner. Its `webshop-tests` job starts `selenium/standalone-chrome:4.52.0-20261101` with 2 GB of shared memory. The service runs entirely on GitHub and is removed at the end of the job.
 
 The steps:
 
@@ -134,10 +134,10 @@ The steps:
 2. Set up Temurin Java 17 with actions/setup-java@v5 and cache Maven dependencies.
 3. Check Grid readiness and the registered Chrome slot at `http://localhost:4444/status`.
 4. Compile the test code.
-5. Verify that SAUCE_PASSWORD is supplied, then run only LoginTest through RemoteWebDriver.
+5. Verify that SAUCE_PASSWORD is supplied, then run all test classes through RemoteWebDriver.
 6. Upload test reports and any failure screenshots, including after a failed test run.
 
-The eight variations cover successful login, invalid/incomplete credentials and the locked account. The full 55-execution suite is not selected by this workflow yet. Errors retain a nonzero exit code; a missing secret is reported before browser tests start. No secret value is printed.
+The workflow selects all 55 variations across login, logout, products, product details, cart and checkout. The job timeout is 20 minutes. Tests run sequentially with a fresh browser session for each variation. Errors retain a nonzero exit code; a missing secret is reported before browser tests start. No secret value is printed.
 
 ### Required repository secret
 
@@ -148,7 +148,7 @@ In the repository, open **Settings → Secrets and variables → Actions → Sec
 
 Save it using **Add secret**. This is independent of IntelliJ's local environment configuration. Do not put its value in a workflow file or commit it to Git.
 
-After pushing and merging the CI pull request, open **Actions → Webshop CI → Run workflow**, select `main` and start it. Expand `login-tests` and **Run login tests on Selenium Grid** to inspect the actual test results. workflow_dispatch remains the only trigger.
+After pushing and merging the CI pull request, open **Actions → Webshop CI → Run workflow**, select `main` and start it. Expand `webshop-tests` and **Run all tests on Selenium Grid** to inspect the actual test results. workflow_dispatch remains the only trigger.
 
 ### Local versus remote browser
 
@@ -157,7 +157,7 @@ BaseTest uses the same Chrome options, waits and test code in both modes. With n
 With SAUCE_PASSWORD set, a Grid that is already running can be used with:
 
 ```powershell
-mvn test '-Dtest=LoginTest' '-Dheadless=true' '-Dselenium.remote.url=http://localhost:4444'
+mvn test '-Dheadless=true' '-Dselenium.remote.url=http://localhost:4444'
 ```
 
 For local Chrome, omit `selenium.remote.url`. The CI container's browser and the Maven process both run on GitHub; Docker is not needed locally for this workflow.
@@ -169,7 +169,7 @@ For local Chrome, omit `selenium.remote.url`. The CI container's browser and the
 - [Webshop CI #3](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44316308397): Selenium container startup, Grid readiness and compilation succeeded. It did not run browser tests.
 - The supplied GitHub Actions screenshot confirms that the login-tests job, including the remote login test step, succeeded in 1 minute 22 seconds. The exact run URL has not been recorded here.
 
-The workflow logs show results. Reports and opt-in screenshots are generated in the job's target directory and uploaded using actions/upload-artifact@v7. Artifact publication is the new stage and still requires verification on GitHub.
+The workflow logs show results. Reports and opt-in screenshots are generated in the job's target directory and uploaded using actions/upload-artifact@v7. The supplied screenshot of [run 44321443287](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44321443287) confirms that the login job and report upload step succeeded; screenshot upload was skipped. Artifact contents have not yet been inspected. Full-suite execution and screenshot publication after real failures still require verification on GitHub.
 
 ### Download reports and screenshots
 
@@ -182,4 +182,4 @@ The suffix is the run attempt number, so reruns use names such as `test-reports-
 
 The report upload uses `always()` so a failed Maven test step does not prevent evidence upload. Screenshot upload also uses `always()` and checks that PNG files exist. A successful test run normally has no screenshot artifact; its upload step is skipped without an error. If compilation or missing configuration prevents reports from being generated, the report upload warns that no files were found.
 
-Artifact upload does not change the test outcome: failed tests keep the job red. The workflow uploads only the report directory and PNG files, not the full workspace. No deliberately failing test has been added just to generate an image. Failure screenshot upload can be verified when a genuine annotated UI test fails, such as during the later full-suite run.
+Artifact upload does not change the test outcome: failed tests keep the job red. The workflow uploads only the report directory and PNG files, not the full workspace. No deliberately failing test has been added just to generate an image. Failure screenshot upload can be verified when a genuine annotated UI test fails, during the full-suite run.
