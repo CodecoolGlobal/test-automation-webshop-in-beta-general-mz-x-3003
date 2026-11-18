@@ -4,7 +4,7 @@ Browser tests for https://www.saucedemo.com using Java 17, Maven, Selenium and J
 
 ## Current scope
 
-All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. Grid and GitHub Actions will be added in a later step.
+All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow compiles the test code. Grid and browser test execution in CI will be added in a later step.
 
 ## Prerequisites
 
@@ -123,3 +123,17 @@ Expected application defects are not inverted into passing assertions. A full ru
 ## Latest local result
 
 November 18, 2026: **55 executions: 39 passed, 15 failed, 1 blocked (reported as an error)**. Failures correspond to the targeted problem_user/error_user defects; the error is a failed valid-information precondition for error_user order completion. All standard_user variations passed. See the detailed execution report before interpreting a red Maven result.
+
+## GitHub Actions: compilation check
+
+The `Webshop CI` workflow is defined in `.github/workflows/webshop-ci.yml`. It is manually triggered and runs on a GitHub-hosted Ubuntu runner:
+
+1. Check out the repository.
+2. Set up Temurin Java 17 and cache Maven dependencies.
+3. Run `mvn --batch-mode --no-transfer-progress test-compile`.
+
+This stage checks dependency resolution and Java compilation only. It does not execute tests, open a browser or start Selenium Grid. It does not need SAUCE_PASSWORD. A green compilation run does not mean that the webshop tests passed.
+
+For the first manual run, the workflow file must be merged into the repository's default branch (`main`). After publishing and merging the CI pull request, open **Actions → Webshop CI → Run workflow**, select the desired branch and start the workflow. Expand the `compile-tests` job to read the result and logs.
+
+The workflow does not run automatically on pushes or pull requests. Browser execution, secrets and downloadable test evidence will be added in separate steps. No GitHub execution has been verified yet.
