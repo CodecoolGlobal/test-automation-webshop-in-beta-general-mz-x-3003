@@ -4,7 +4,7 @@ Browser tests for https://www.saucedemo.com using Java 17, Maven, Selenium and J
 
 ## Current scope
 
-All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts a Selenium Standalone Chrome service, checks its readiness and compiles the test code. Connecting the tests to Grid and executing browser tests in CI will be added in a later step.
+All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs the eight LoginTest variations through RemoteWebDriver. Full-suite execution and downloadable evidence will be added separately.
 
 ## Prerequisites
 
@@ -49,7 +49,7 @@ Results are written to `target/surefire-reports/`. A missing password fails setu
 - `src/test/java/com/codecool/webshop/support`: reference product data and opt-in failure screenshots.
 - `docs`: exploratory results and planned test cases.
 
-All page objects extend BasePage, which provides the shared driver, explicit wait, click, fill and data-reading helpers. The page objects use explicit waits. JUnit assertions are kept in the test class. No Cucumber or Grid is required for this initial local test.
+All page objects extend BasePage, which provides the shared driver, explicit wait, click, fill and data-reading helpers. The page objects use explicit waits. JUnit assertions are kept in the test class. Local execution uses ChromeDriver by default. Setting selenium.remote.url selects RemoteWebDriver instead. Cucumber is not used.
 
 ## Documentation
 
@@ -124,27 +124,48 @@ Expected application defects are not inverted into passing assertions. A full ru
 
 November 18, 2026: **55 executions: 39 passed, 15 failed, 1 blocked (reported as an error)**. Failures correspond to the targeted problem_user/error_user defects; the error is a failed valid-information precondition for error_user order completion. All standard_user variations passed. See the detailed execution report before interpreting a red Maven result.
 
-## GitHub Actions: Grid readiness and compilation
+## GitHub Actions: login tests on Grid
 
-The `Webshop CI` workflow in `.github/workflows/webshop-ci.yml` is manually triggered and runs on a GitHub-hosted ubuntu-latest runner.
-
-The job starts `selenium/standalone-chrome:4.52.0-20261101` as a service container with 2 GB of shared memory. GitHub waits for the container health check before running the steps. The Grid is reachable from the runner at `http://localhost:4444`; it runs entirely on GitHub, not on the local computer. GitHub removes the service when the job finishes.
+The manually triggered `Webshop CI` workflow uses a GitHub-hosted ubuntu-latest runner. Its `login-tests` job starts `selenium/standalone-chrome:4.52.0-20261101` with 2 GB of shared memory. The service runs entirely on GitHub and is removed at the end of the job.
 
 The steps:
 
 1. Check out the repository.
 2. Set up Temurin Java 17 with actions/setup-java@v5 and cache Maven dependencies.
-3. Request `/status`, print its JSON response, require `.value.ready` to be true and confirm that a Chrome slot is registered.
-4. Run `mvn --batch-mode --no-transfer-progress test-compile`.
+3. Check Grid readiness and the registered Chrome slot at `http://localhost:4444/status`.
+4. Compile the test code.
+5. Verify that SAUCE_PASSWORD is supplied, then run only LoginTest through RemoteWebDriver.
 
-A failed health check or readiness check fails the job. The job currently verifies Grid availability and Java compilation only. It does not create a WebDriver browser session, execute the webshop tests or require SAUCE_PASSWORD. A green result at this stage does not mean that the browser tests passed.
+The eight variations cover successful login, invalid/incomplete credentials and the locked account. The full 55-execution suite is not selected by this workflow yet. Errors retain a nonzero exit code; a missing secret is reported before browser tests start. No secret value is printed.
 
-After publishing and merging the CI pull request, open **Actions → Webshop CI → Run workflow**, select `main` and start the workflow. Expand `compile-tests` and **Check Selenium Grid readiness** to inspect the status response. The workflow uses workflow_dispatch and does not automatically run on pushes or pull requests.
+### Required repository secret
+
+In the repository, open **Settings → Secrets and variables → Actions → Secrets → New repository secret**.
+
+- **Name:** `SAUCE_PASSWORD`
+- **Secret:** the password displayed on the SauceDemo login page.
+
+Save it using **Add secret**. This is independent of IntelliJ's local environment configuration. Do not put its value in a workflow file or commit it to Git.
+
+After pushing and merging the CI pull request, open **Actions → Webshop CI → Run workflow**, select `main` and start it. Expand `login-tests` and **Run login tests on Selenium Grid** to inspect the actual test results. workflow_dispatch remains the only trigger.
+
+### Local versus remote browser
+
+BaseTest uses the same Chrome options, waits and test code in both modes. With no remote URL, it creates a local ChromeDriver. With a nonblank remote URL, it connects to that Grid using RemoteWebDriver; a failed remote connection does not fall back to a local browser.
+
+With SAUCE_PASSWORD set, a Grid that is already running can be used with:
+
+```powershell
+mvn test '-Dtest=LoginTest' '-Dheadless=true' '-Dselenium.remote.url=http://localhost:4444'
+```
+
+For local Chrome, omit `selenium.remote.url`. The CI container's browser and the Maven process both run on GitHub; Docker is not needed locally for this workflow.
 
 ### Verification history
 
-- [Webshop CI #1](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44312280189): initial compilation succeeded; setup-java v4 deprecation warnings were reported.
-- [Webshop CI #2](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44314873216): compilation succeeded after migration to setup-java v5; only an informational notice remained. The runner remains ubuntu-latest and Java remains 17.
-- The newly added Grid service and readiness checks have not yet been verified on GitHub. Docker was not started locally for this change.
+- [Webshop CI #1](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44312280189): initial compilation succeeded with setup-java v4 warnings.
+- [Webshop CI #2](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44314873216): compilation succeeded after migration to setup-java v5.
+- [Webshop CI #3](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44316308397): Selenium container startup, Grid readiness and compilation succeeded. It did not run browser tests.
+- Remote LoginTest execution is the new stage and still requires verification on GitHub after the repository secret is configured.
 
-Browser test execution with RemoteWebDriver, the password secret and downloadable reports/screenshots will be added separately.
+The workflow logs show results. Reports and opt-in screenshots are generated in the job's target directory, but downloadable artifact publication is not configured yet; it will be added separately.
