@@ -191,4 +191,4 @@ Artifact upload does not change the test outcome: failed tests keep the job red.
 
 ## Latest local verification – November 20, 2026
 
-All 55 variations still run together: **38 passed, 15 assertion failures, 2 blocked prerequisites, 0 skipped**. Comparing all invocations with the previous local run found only one outcome change: problem_user A-to-Z sorting is now correctly blocked when opposite-order preparation fails. Locked-account rejection still passes. The revised suite has not yet been verified on Grid. See [the execution report](docs/automated-test-results.md#revised-suite-local-execution--november-20-2026).
+All 55 variations still run together: **38 passed, 15 assertion failures, 2 blocked prerequisites, 0 skipped**. Comparing all invocations with the previous local run found only one outcome change: problem_user A-to-Z sorting is now correctly blocked when opposite-order preparation fails. Locked-account rejection still passes. The revised Grid reports were also verified: all 55 individual outcomes match the local run. See [the execution report](docs/automated-test-results.md#revised-suite-local-execution--november-20-2026).

@@ -124,4 +124,14 @@ All 55 invocation outcomes were compared with the preserved previous local repor
 
 The second blocked case remains CHECKOUT-03 B for error_user: valid customer information cannot be entered, so Finish is not assessed. The 15 assertion failures remain observations of the seeded problem_user/error_user behaviour. Both exact Cancel destination checks passed.
 
-Evidence: `target/surefire-reports/` and `target/expectation-review-run.log`; previous local reports are preserved in `target/reports-before-expectation-review/`. These generated files are local evidence, not tracked submission documents. The revised suite has not yet been rerun on GitHub Actions/Grid; the November 18 cloud results above remain historical.
+Evidence: `target/surefire-reports/` and `target/expectation-review-run.log`; previous local reports are preserved in `target/reports-before-expectation-review/`. These generated files are local evidence, not tracked submission documents. The revised suite was subsequently verified on Grid as recorded below; the November 18 cloud results above remain historical.
+
+## Revised-suite Grid verification – November 20, 2026
+
+The user supplied the completed GitHub Actions summary and downloaded report archive `test-reports-1 (1).zip`. The six Surefire XML files were inspected and copied to `target/ci-reports-reviewed/`. The exact Actions run URL has not been recorded for this verification.
+
+**55 executions: 38 passed, 15 assertion failures, 2 blocked prerequisites (reported as errors), 0 skipped.** Each execution was compared with the revised local reports by class, invocation name and outcome. All 55 keys and outcomes match, with no missing or additional executions. The per-class totals match the revised local table above.
+
+Both error messages confirm the same blocked prerequisites: error_user cannot supply valid customer information for order completion, and problem_user cannot establish the opposite sort order for the A-to-Z check. Neither error is evidence that Finish or A-to-Z itself was successfully exercised. Locked-account rejection and the selected standard_user checks retain their successful outcomes.
+
+This verifies the revised suite on Grid without changing seeded fault assertions into passes or splitting the suite. This comparison covered XML reports; the cloud screenshot contents were not inspected in this verification.
