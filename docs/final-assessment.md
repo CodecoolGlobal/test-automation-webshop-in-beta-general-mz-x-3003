@@ -2,11 +2,11 @@
 
 ## Decision
 
-**The tested standard_user workflows passed, but the application does not satisfy the selected acceptance expectations across all tested accounts. An unrestricted release recommendation is not supported by this evidence.**
+**The selected standard_user workflows passed in the recorded execution. The special demo accounts exposed seeded business-function faults; those failures alone do not establish that normal shopper operation is unfit for release. The evidence supports the tested baseline workflows, but is insufficient for an unrestricted release decision beyond that scope.**
 
-SauceDemo is a demonstration application with accounts that expose faulty behaviour. The reported defects describe deviations from the assignment's expected behaviour; they do not establish that these behaviours are unintended in the demonstration site. The product owner should confirm which account profiles belong to the release scope.
+SauceDemo is a demonstration application with accounts that expose faulty behaviour. The reported defects describe deviations from the assignment's expected behaviour; they do not establish that these behaviours are unintended in the demonstration site. The exercise reports these seeded faults against normal webshop expectations. locked_out_user is different: access denial is the intended authorization outcome and its test passed.
 
-## Basis for the assessment
+## Basis for the recorded November 18 execution
 
 - **Tester:** Zsófia Verbényi-Timár.
 - **Date:** November 18, 2026.
@@ -27,11 +27,11 @@ SauceDemo is a demonstration application with accounts that expose faulty behavi
 
 All 55 individual outcomes matched between the two environments. This supports reproducibility across these executions; it does not establish long-term stability. Reports and failure screenshots were successfully published even though the CI job failed. Cloud screenshot contents have not yet been reviewed.
 
-## Strengths
+## Strengths in the recorded execution
 
 All selected standard_user variations passed, including authentication, product information and navigation, sorting, cart operations, required checkout fields, total arithmetic and order completion. Login and logout tests passed for their selected account variations. Fresh browser sessions and independent test preconditions avoid dependence on execution order.
 
-## Defects and user impact
+## Seeded demo faults and user impact
 
 | Defect | Observation | User impact |
 |---|---|---|
@@ -40,7 +40,7 @@ All selected standard_user variations passed, including authentication, product 
 | DEF-03 | Selected products open different product detail pages for problem_user. | Customers receive information about the wrong product. |
 | DEF-04 | Three products cannot be added to the cart for problem_user. | Customers cannot purchase those products through the tested flow. |
 | DEF-05 | Removing a product from the Products page fails for problem_user. | Cart contents differ from the customer's requested changes. |
-| DEF-06 | Checkout fields do not retain independent valid values for problem_user and error_user. | Customers cannot supply the required information reliably. |
+| DEF-06 | For problem_user, Last Name entry changes First Name; for error_user, Last Name remains empty. | Customers cannot supply the required information reliably. |
 | DEF-07 | Checkout accepts an empty Last Name for error_user. | Required customer information is not enforced. |
 | DEF-08 | Finish showed no visible reaction for error_user after proceeding with incomplete information. | The observed purchase flow could not be completed. This remains exploratory evidence. |
 
@@ -60,11 +60,11 @@ The eight defect reports are available in the [project's GitHub Issues](https://
 
 ## Recommended follow-up
 
-1. Confirm the release account scope and unresolved business rules with the product owner.
-2. Prioritize cart, incorrect product navigation and checkout defects for any affected accounts included in that scope.
+1. Make the baseline account scope explicit and clarify unresolved business rules with the assignment reviewer where needed.
+2. Retain the seeded demo-fault reports as exercise findings; do not treat them as unexpected standard-user regressions or invert assertions to make them pass.
 3. Review the published failure screenshots and attach relevant evidence to the existing issues.
-4. After fixes, rerun the affected tests and the complete suite. Reassess the blocked order-completion variation once valid checkout information can be entered.
-5. Share this assessment and the run link with the project authors or reviewer. No separate notification has been sent as part of this documentation change.
+4. Rerun the complete suite after test corrections. For any later application fixes, rerun affected checks; valid-data error_user completion remains blocked until its input precondition is achievable.
+5. Submit the assessment and run link to the assignment reviewer. The assignment scenario says the developers are unavailable; no separate notification has been sent.
 
 ## Supporting documents
 
@@ -74,4 +74,14 @@ The eight defect reports are available in the [project's GitHub Issues](https://
 
 ## Documentation review – November 20, 2026
 
-The assignment criteria and existing evidence were reviewed again; see [the completion check](assignment-completion-check.md). The local and downloaded CI XML still contain identical results for all 55 executions. This was a documentation and evidence review, not a new test run. The release decision above remains unchanged. Live ticket-body reproducibility and publication of this documentation update still require confirmation.
+The assignment criteria and existing evidence were reviewed again; see [the completion check](assignment-completion-check.md). The local and downloaded CI XML still contain identical results for all 55 executions. This was a documentation and evidence review, not a new test run. The release interpretation was subsequently corrected as recorded below. Live ticket-body reproducibility and publication of this documentation update still require confirmation.
+
+## Account-expectation review – November 20, 2026
+
+See [account roles](test-cases.md#account-roles-and-expected-results). All tests stay in a single suite. LOGIN-03 correctly verifies rejection; problem_user/error_user failures demonstrate seeded deviations from normal shopping behaviour.
+
+The A-to-Z test now establishes the opposite order first, and Cancel checks its exact destination on each checkout page. CART-01 checks both actual cart contents and the badge before classifying an add failure. The old 55-outcome table remains historical evidence, not proof of the revised tests. The A-to-Z demo variation may now be blocked by failed sorting preparation rather than falsely pass. See the execution report for current validation status and [the DEF-06 clarification](defect-report-clarifications.md).
+
+### Validation of the corrections
+
+The full local suite was rerun on November 20: 55 executions, 38 passed, 15 assertion failures, 2 blocked prerequisites and no skips. Only the previously false-positive A-to-Z problem_user outcome changed compared with the earlier local run. The selected standard_user outcomes and correct locked-account rejection are unchanged. This supports the account interpretation above; the seeded faults do not establish an unexpected standard-user regression. The revised Grid run remains outstanding. See [the execution details](automated-test-results.md#revised-suite-local-execution--november-20-2026).

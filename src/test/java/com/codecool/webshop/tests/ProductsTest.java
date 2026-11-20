@@ -40,6 +40,13 @@ public class ProductsTest extends BaseTest {
     void sortProducts(String variation, String username, String option) {
         loginAs(username);
         var originalNames = productsPage.getProductNames();
+        if (option.equals("Name (A to Z)")) {
+            var descending = new ArrayList<>(originalNames);
+            descending.sort(Comparator.reverseOrder());
+            productsPage.sortBy("Name (Z to A)");
+            requirePrecondition(productsPage.hasNameOrder(descending),
+                    "Cannot assess A-to-Z sorting: the opposite starting order could not be established.");
+        }
         productsPage.sortBy(option);
         if (option.startsWith("Name")) {
             var expected = new ArrayList<>(originalNames);

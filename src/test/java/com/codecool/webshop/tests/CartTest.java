@@ -32,10 +32,12 @@ public class CartTest extends BaseTest {
             prices.put(product, productsPage.getPrice(product));
             productsPage.addToCart(product);
         }
-        assertTrue(navigation.hasCartCount(selected.size()), "Cart badge did not reflect the selected products");
         navigation.openCart();
         assertTrue(cartPage.isDisplayed());
-        assertTrue(cartPage.hasProducts(selected), "Cart contents do not match the selected products");
+        assertAll("Selected products were added",
+                () -> assertTrue(cartPage.hasProducts(selected), "Cart contents do not match the selected products"),
+                () -> assertTrue(navigation.hasCartCount(selected.size()),
+                        "Cart badge did not reflect the selected products"));
         prices.forEach((product, price) -> assertEquals(0, price.compareTo(cartPage.getPrice(product)), product));
     }
 
