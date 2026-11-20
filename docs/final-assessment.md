@@ -71,3 +71,7 @@ The eight defect reports are available in the [project's GitHub Issues](https://
 - [Exploratory testing](exploratory-testing.md)
 - [Test cases and implementation mapping](test-cases.md)
 - [Automated test results and failure analysis](automated-test-results.md)
+
+## Documentation review – November 20, 2026
+
+The assignment criteria and existing evidence were reviewed again; see [the completion check](assignment-completion-check.md). The local and downloaded CI XML still contain identical results for all 55 executions. This was a documentation and evidence review, not a new test run. The release decision above remains unchanged. Live ticket-body reproducibility and publication of this documentation update still require confirmation.

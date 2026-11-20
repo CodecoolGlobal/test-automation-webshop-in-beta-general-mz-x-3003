@@ -6,7 +6,7 @@
 |---|------------------------------------------------------------------------------------------------------------|
 | Tester | Verbényi-Timár Zsófia                                                                                      |
 | Test dates | November 17, 2026                                                                                          |
-| Duration | 2 hours                                                                                                    |
+| Duration | Approximately 2 hours (estimate; not timed)                                                                                                    |
 | Application | https://www.saucedemo.com                                                                                  |
 | Browser and version | Google Chrome 157.0.8103.79 (Official Build), 64-bit                                                       |
 | Operating system | Windows                                                                                                    |
@@ -218,7 +218,7 @@ After completing an order with standard_user, Generate PDF order worked in the e
 - No comprehensive browser, accessibility, security or performance testing was performed.
 - No backend or direct API checks were performed.
 - The duration of exploratory testing was not measured.
-- Screenshots and GitHub ticket links have not yet been added.
+- Individual screenshot attachments and direct ticket links are not embedded in this exploratory report. The eight primary-scope tickets are recorded in the [final assessment](final-assessment.md); CI evidence is described in [automated test results](automated-test-results.md).
 
 ## Preliminary assessment
 
@@ -226,4 +226,4 @@ The main shopping workflow was usable with standard_user in the explored cases. 
 
 Account-dependent issues were observed with problem_user and error_user. These affect product presentation, sorting, navigation, cart operations, customer information handling and order completion. Slow responses were observed with performance_glitch_user, while layout issues were observed with visual_user.
 
-The results do not support an unrestricted release recommendation for all supplied account types. The intended support scope, confirmed defects and remaining coverage limitations must be considered in the final release assessment. That assessment will use documented test cases, automated execution results and confirmed tickets.
+The results do not support an unrestricted release recommendation for all supplied account types. The intended support scope, confirmed defects and remaining coverage limitations must be considered in the final release assessment. The completed [final assessment](final-assessment.md) uses the documented test cases and existing local/Grid results. See also the [assignment completion check](assignment-completion-check.md).
