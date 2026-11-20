@@ -4,7 +4,7 @@ Browser tests for https://www.saucedemo.com using Java 17, Maven, Selenium and J
 
 ## Current scope
 
-All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs all 55 test variations through RemoteWebDriver. Reports and available failure screenshots are uploaded as downloadable artifacts. Full-suite execution on GitHub is verified: 39 passed, 15 failed and 1 blocked execution reported as an error; all 55 outcomes match the local run. See [the final assessment](docs/final-assessment.md).
+All 16 documented test cases are implemented as 55 independent JUnit executions. Data variations use parameterized tests. The suite includes standard_user baseline checks and targeted problem_user, error_user and locked_out_user checks. A manually triggered GitHub Actions workflow starts Selenium Standalone Chrome, checks readiness, compiles the code and runs all 55 test variations through RemoteWebDriver. Reports and available failure screenshots are uploaded as downloadable artifacts. Full-suite execution on GitHub is verified: 39 passed, 15 failed and 1 blocked execution reported as an error; all 55 historical outcomes match the local run. The November 20 sorting, Cancel and cart-check corrections need their own execution evidence; see [test results](docs/automated-test-results.md). See [the final assessment](docs/final-assessment.md).
 
 ## Prerequisites
 
@@ -56,6 +56,7 @@ All page objects extend BasePage, which provides the shared driver, explicit wai
 - [Exploratory testing report](docs/exploratory-testing.md)
 - [Test cases](docs/test-cases.md)
 - [Automated test results](docs/automated-test-results.md)
+- [DEF-06 report clarification](docs/defect-report-clarifications.md)
 - [Final release assessment](docs/final-assessment.md)
 - [Assignment completion check](docs/assignment-completion-check.md)
 
@@ -116,15 +117,17 @@ In IntelliJ, run a test class or the `com.codecool.webshop.tests` package with t
 
 ## Test data and interpretation
 
+All 55 variations remain in one suite. locked_out_user rejection is correct and must pass. problem_user/error_user checks deliberately expose seeded demo faults against normal shopping expectations; their failures are not unexpected baseline regressions. No known fault is converted into a passing assertion. See [account roles](docs/test-cases.md#account-roles-and-expected-results).
+
 ProductData contains a reference baseline observed with standard_user on November 18, 2026. Product descriptions and prices are fixed expectations; intentional catalogue changes require review of this fixture. Image checks verify expected asset identity (without the build hash) and successful loading, not pixel-level visual equivalence.
 
 Required cart and checkout state is prepared through the UI. If this preparation fails, the run records an error prefixed with `PRECONDITION FAILED`, rather than claiming that the downstream behaviour was tested. Other Selenium errors during preparation also indicate an investigation is needed. These are not silently skipped. In particular, CHECKOUT-03 for error_user requires valid customer information; if that cannot be entered, order completion is blocked rather than assessed using invalid data.
 
 Expected application defects are not inverted into passing assertions. A full run may therefore fail; distinguish known defects, unexpected baseline failures, and preparation errors before making a release recommendation. Money comparisons use BigDecimal. The tax rate itself is not asserted.
 
-## Latest local result
+## Recorded local result before the November 20 corrections
 
-November 18, 2026: **55 executions: 39 passed, 15 failed, 1 blocked (reported as an error)**. Failures correspond to the targeted problem_user/error_user defects; the error is a failed valid-information precondition for error_user order completion. All standard_user variations passed. See the detailed execution report before interpreting a red Maven result.
+November 18, 2026: **55 executions: 39 passed, 15 failed, 1 blocked (reported as an error)**. Failures correspond to the targeted problem_user/error_user defects; the error is a failed valid-information precondition for error_user order completion. All standard_user variations passed in that historical run. See the detailed execution report before interpreting a red Maven result.
 
 ## GitHub Actions: full test suite on Grid
 
@@ -185,3 +188,7 @@ The suffix is the run attempt number, so reruns use names such as `test-reports-
 The report upload uses `always()` so a failed Maven test step does not prevent evidence upload. Screenshot upload also uses `always()` and checks that PNG files exist. A successful test run normally has no screenshot artifact; its upload step is skipped without an error. If compilation or missing configuration prevents reports from being generated, the report upload warns that no files were found.
 
 Artifact upload does not change the test outcome: failed tests keep the job red. The workflow uploads only the report directory and PNG files, not the full workspace. No deliberately failing test has been added just to generate an image. Failure screenshot upload was verified during full-suite run 44322874013.
+
+## Latest local verification – November 20, 2026
+
+All 55 variations still run together: **38 passed, 15 assertion failures, 2 blocked prerequisites, 0 skipped**. Comparing all invocations with the previous local run found only one outcome change: problem_user A-to-Z sorting is now correctly blocked when opposite-order preparation fails. Locked-account rejection still passes. The revised suite has not yet been verified on Grid. See [the execution report](docs/automated-test-results.md#revised-suite-local-execution--november-20-2026).

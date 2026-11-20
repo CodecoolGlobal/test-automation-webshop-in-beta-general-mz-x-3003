@@ -22,7 +22,7 @@ The Webshop in Beta assignment permits a technology choice. Cucumber, Gherkin an
 | 4.1 | There is a pipeline connected to your GitHub repository that can run the automated tests. | `.github/workflows/webshop-ci.yml` uses workflow_dispatch, a GitHub-hosted runner, Selenium Standalone Chrome and RemoteWebDriver. [Full-suite run](https://github.com/CodecoolGlobal/test-automation-webshop-in-beta-general-mz-x-3003/actions/runs/44322874013) is recorded in the execution report. | Met by existing execution evidence |
 | 4.2 | The results of a test run are available to read. | Tracked [execution report](automated-test-results.md) records totals, failures and limitations. Workflow uploads Surefire reports and available screenshots even after test failure; artifacts have 14-day configured retention. | Met |
 | 5.1 | Your report is saved in your repo and pushed to GitHub. | [Final assessment](final-assessment.md) is tracked in baseline commit 3fcf1f3. The local remote-tracking branch points to that commit. This review did not refresh remote refs or verify the PR merge. The present documentation edits still need committing and pushing. | Existing report recorded as pushed; this update pending publication |
-| 5.2 | The report answers the following question: is it safe to release this product? | The assessment explicitly does not recommend an unrestricted release across the tested accounts. Standard-user success is distinguished from failures on problem_user/error_user and the intentionally faulty demo-account context. | Met |
+| 5.2 | The report answers the following question: is it safe to release this product? | The assessment supports the tested standard-user flows without claiming unrestricted readiness. Seeded special-account failures alone are not used to reject normal shopper operation. | Met |
 
 ## Execution evidence checked again
 
@@ -41,7 +41,11 @@ Branches and descriptive commits exist. Existing commit history cannot establish
 ## Remaining actions before submission
 
 1. Review GitHub issues DEF-01–DEF-08: each should include account, starting state, test data, numbered steps, expected/actual result and relevant evidence. Confirm that each can be followed independently.
-2. Commit and push these documentation updates on the existing assessment branch; create or update its PR and verify the final documentation reaches the intended submission branch.
+2. Commit and push these documentation updates on `codex/test-expectation-review`; create or update its PR and verify the final documentation reaches the intended submission branch.
 3. Confirm the repository link on the assignment submission/review screen points to the intended branch or merged main.
 
 Further screenshot inspection or a later rerun can improve evidence, but neither should be represented as completed here. No notification to developers is required by this assignment's scenario, which explicitly says the company is no longer in touch with them. No external message was sent.
+
+## Subsequent expectation correction – November 20, 2026
+
+The account interpretation and test implementation were corrected after the initial documentation audit. All 55 variations remain together, but sorting and Cancel assertions changed, so the November 18 reports are historical evidence only. The fault-injection findings remain reportable in the exercise and must be labelled seeded demo behaviour. LOGIN-03 remains a valid passing negative test. The revised suite was executed locally: 55 executions, 38 passed, 15 assertion failures, 2 blocked prerequisites and no skips. The revised Grid execution remains outstanding; refer to [automated results](automated-test-results.md).

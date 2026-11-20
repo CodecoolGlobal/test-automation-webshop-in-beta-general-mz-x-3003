@@ -147,7 +147,7 @@ Further visual testing was excluded from this iteration to prioritise the six fu
 
 | ID | Area | Check | Expected result | Observed result | Status |
 |---|---|---|---|---|---|
-| ERR-01 | Checkout | Enter customer information. | First Name and Last Name accept input independently. | Field behaviour matches the issue observed with problem_user: Last Name cannot be entered correctly, and typing into it modifies First Name. | Defect observed |
+| ERR-01 | Checkout | Enter customer information. | First Name and Last Name accept input independently. | The original exploration grouped this with problem_user. Later automation confirmed an empty Last Name for error_user, but did not establish a First Name overwrite for that account; see the DEF-06 clarification. | Defect observed |
 | ERR-02 | Checkout | Continue with incomplete customer information. | Missing required information prevents progression and an appropriate error message appears. | The application allows progression to the overview despite incomplete required information. | Defect observed |
 | ERR-03 | Checkout | Select Finish on the order overview. | The order completes and a confirmation page appears. | Selecting Finish does not complete the order. | Defect observed |
 
@@ -166,13 +166,13 @@ These identifiers are local references, not GitHub issue numbers.
 | DEF-03 | Product links open incorrect detail pages for problem_user. | PROB-04, PROB-05 |
 | DEF-04 | Three products cannot be added to the cart for problem_user. | PROB-06 |
 | DEF-05 | Remove does not work on the Products page for problem_user. | PROB-07 |
-| DEF-06 | Last Name input modifies First Name for problem_user and error_user. For problem_user, this blocks checkout progression. | PROB-09, PROB-10, ERR-01 |
+| DEF-06 | Last Name input modifies First Name for problem_user. For error_user, the earlier exploratory note grouped the symptoms together; later automation observed Last Name remaining empty, so a First Name overwrite is not established for that account. | PROB-09, PROB-10, ERR-01 |
 | DEF-07 | Checkout accepts incomplete required customer information for error_user. | ERR-02 |
 | DEF-08 | Finish does not complete the order for error_user after progression with incomplete customer information. | ERR-03 |
 
 Before publishing tickets, record missing reproduction details, including the exact clicked element, example product, entered values and screenshots where useful. Confirm repeatability for each issue. Group related examples in one ticket initially; split them if later investigation shows distinct problems.
 
-The names of the supplied accounts do not change the expected business behaviour. Differences are documented against the user stories.
+The locked account is expected to be denied access. Differences on problem_user/error_user are recorded against normal shopping stories as seeded demo faults; they are not unexpected standard-user regressions.
 
 ## Requirement clarifications
 
@@ -226,4 +226,4 @@ The main shopping workflow was usable with standard_user in the explored cases. 
 
 Account-dependent issues were observed with problem_user and error_user. These affect product presentation, sorting, navigation, cart operations, customer information handling and order completion. Slow responses were observed with performance_glitch_user, while layout issues were observed with visual_user.
 
-The results do not support an unrestricted release recommendation for all supplied account types. The intended support scope, confirmed defects and remaining coverage limitations must be considered in the final release assessment. The completed [final assessment](final-assessment.md) uses the documented test cases and existing local/Grid results. See also the [assignment completion check](assignment-completion-check.md).
+The explored standard_user workflows were usable. Special demo-account faults alone do not establish that normal shopper operation is unfit for release; the limited exploration does not establish unrestricted release readiness either. The intended support scope, confirmed defects and remaining coverage limitations must be considered in the final release assessment. The completed [final assessment](final-assessment.md) uses the documented test cases and existing local/Grid results. See also the [assignment completion check](assignment-completion-check.md).

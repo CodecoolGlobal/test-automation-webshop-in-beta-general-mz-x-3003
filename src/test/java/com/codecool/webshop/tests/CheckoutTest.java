@@ -94,11 +94,11 @@ public class CheckoutTest extends BaseTest {
         }
         if (cancellationPoint.equals("information")) {
             informationPage.cancel();
+            assertTrue(cartPage.isDisplayed(), "Information-page Cancel must return to Cart");
         } else {
             overviewPage.cancel();
+            assertTrue(productsPage.isDisplayed(baseUrl), "Overview-page Cancel must return to Products");
         }
-        assertTrue(cartPage.isDisplayed() || productsPage.isDisplayed(baseUrl),
-                "Cancel did not exit checkout to the cart or Products page");
         assertFalse(driver.getCurrentUrl().contains("checkout"));
         navigation.openCart();
         assertTrue(cartPage.isDisplayed());

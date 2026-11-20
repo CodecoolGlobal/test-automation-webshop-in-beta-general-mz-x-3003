@@ -1,6 +1,6 @@
 # Webshop in Beta – Automated Test Results
 
-## Execution
+## Recorded execution before the November 20 test corrections
 
 - **Date:** November 18, 2026.
 - **Application:** https://www.saucedemo.com (public deployment, version not identified).
@@ -93,3 +93,35 @@ The job correctly remained failed with exit code 1. Both artifact uploads succee
 ## Evidence review – November 20, 2026
 
 The existing local and downloaded CI Surefire XML were compared again by class, invocation name and outcome: both contain 55 executions, 15 failures, 1 error and no skips; there are no outcome differences or missing execution keys. These are the November 18 results, not a new execution. See [the assignment completion check](assignment-completion-check.md) for submission status.
+
+## Account interpretation and test corrections – November 20, 2026
+
+- All 55 data variations still run together; no default filtering or expected-failure inversion was added.
+- LOGIN-03 passed by correctly rejecting locked_out_user. This is an authorization rule, not a defect.
+- The recorded problem_user/error_user failures expose intentionally seeded demo faults against normal shopping expectations. They are not evidence of an unexpected regression affecting standard_user.
+- PRODUCTS-02 A now requires successful Z-to-A preparation. If that prerequisite fails, A-to-Z is blocked rather than counted as passed merely because the list started sorted.
+- CHECKOUT-04 now requires Cart after information-page Cancel and Products after overview-page Cancel.
+- CART-01 now reads actual cart contents and the badge together; a stale badge alone is not treated as proof of absent products.
+- DEF-06 distinguishes First Name overwrite on problem_user from an empty Last Name on error_user. See [the clarification](defect-report-clarifications.md).
+- The historical 39/15/1 totals above must not be relabelled as results from these revised tests. Validation of the revision is recorded below.
+
+## Revised-suite local execution – November 20, 2026
+
+The complete suite ran together in local headless Chrome on Windows with JetBrains Java 25.0.3 (Java 17 compilation target). It finished at 11:34 CET in 21 minutes 26 seconds. Command: `mvn --batch-mode --no-transfer-progress -Dheadless=true test`, with SAUCE_PASSWORD supplied through the environment.
+
+**55 executions: 38 passed, 15 assertion failures, 2 blocked prerequisites (reported as errors), 0 skipped.** Maven correctly returned a failed result.
+
+| Class | Executions | Passed | Failures | Errors |
+| --- | ---: | ---: | ---: | ---: |
+| CartTest | 10 | 6 | 4 | 0 |
+| CheckoutTest | 13 | 9 | 3 | 1 |
+| LoginTest | 8 | 8 | 0 | 0 |
+| LogoutTest | 4 | 4 | 0 | 0 |
+| ProductDetailsTest | 10 | 6 | 4 | 0 |
+| ProductsTest | 10 | 5 | 4 | 1 |
+
+All 55 invocation outcomes were compared with the preserved previous local reports. Only PRODUCTS-02 A for problem_user changed: previously passed, now blocked because Z-to-A preparation cannot establish the opposite starting order. This prevents a false positive; it is not evidence of a newly introduced application regression. The other 54 outcomes are unchanged, including correct locked-account rejection and the selected standard_user checks.
+
+The second blocked case remains CHECKOUT-03 B for error_user: valid customer information cannot be entered, so Finish is not assessed. The 15 assertion failures remain observations of the seeded problem_user/error_user behaviour. Both exact Cancel destination checks passed.
+
+Evidence: `target/surefire-reports/` and `target/expectation-review-run.log`; previous local reports are preserved in `target/reports-before-expectation-review/`. These generated files are local evidence, not tracked submission documents. The revised suite has not yet been rerun on GitHub Actions/Grid; the November 18 cloud results above remain historical.
