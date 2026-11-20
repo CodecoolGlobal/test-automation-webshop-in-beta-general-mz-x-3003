@@ -90,3 +90,6 @@ All 55 executions were compared against the local XML reports by test class, par
 The error is still CHECKOUT-03 B: valid customer information could not be entered for error_user. The test stopped at its precondition; it did not assess Finish. The 15 assertion failures correspond to DEF-01 through DEF-07. DEF-08 remains supported by exploratory observations only.
 
 The job correctly remained failed with exit code 1. Both artifact uploads succeeded after the failed test step. Screenshot publication is confirmed by the Actions artifact listing; the downloaded report contents were inspected, but the cloud screenshot contents have not yet been reviewed. Artifacts expire according to the configured 14-day retention and repository limits. The tracked report preserves the findings after artifact expiry.
+## Evidence review – November 20, 2026
+
+The existing local and downloaded CI Surefire XML were compared again by class, invocation name and outcome: both contain 55 executions, 15 failures, 1 error and no skips; there are no outcome differences or missing execution keys. These are the November 18 results, not a new execution. See [the assignment completion check](assignment-completion-check.md) for submission status.

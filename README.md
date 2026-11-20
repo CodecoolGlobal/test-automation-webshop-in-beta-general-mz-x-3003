@@ -56,6 +56,8 @@ All page objects extend BasePage, which provides the shared driver, explicit wai
 - [Exploratory testing report](docs/exploratory-testing.md)
 - [Test cases](docs/test-cases.md)
 - [Automated test results](docs/automated-test-results.md)
+- [Final release assessment](docs/final-assessment.md)
+- [Assignment completion check](docs/assignment-completion-check.md)
 
 ## Page objects
 
